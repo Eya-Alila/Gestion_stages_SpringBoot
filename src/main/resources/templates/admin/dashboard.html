@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4">
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<h3 class="mb-3">Tableau de bord</h3>
+
+	<div class="row g-3 mb-4">
+		<div class="col-6 col-md-3"><div class="card text-bg-primary stat-card h-100"><div class="card-body"><div class="small">Étudiants</div><div class="display-6" th:text="${stats.totalEtudiants}">0</div></div></div></div>
+		<div class="col-6 col-md-3"><div class="card text-bg-info stat-card h-100"><div class="card-body"><div class="small">Enseignants</div><div class="display-6" th:text="${stats.totalEnseignants}">0</div></div></div></div>
+		<div class="col-6 col-md-3"><div class="card text-bg-secondary stat-card h-100"><div class="card-body"><div class="small">Entreprises</div><div class="display-6" th:text="${stats.totalEntreprises}">0</div></div></div></div>
+		<div class="col-6 col-md-3"><div class="card text-bg-success stat-card h-100"><div class="card-body"><div class="small">Stages</div><div class="display-6" th:text="${stats.totalStages}">0</div></div></div></div>
+		<div class="col-6 col-md-3"><div class="card stat-card h-100" th:classappend="${stats.etudiantsSansEncadrant > 0} ? 'text-bg-danger' : 'text-bg-success'"><div class="card-body"><div class="small">Étudiants sans encadrant</div><div class="display-6" th:text="${stats.etudiantsSansEncadrant}">0</div></div></div></div>
+		<div class="col-6 col-md-3"><div class="card text-bg-warning stat-card h-100"><div class="card-body"><div class="small">Étapes à valider</div><div class="display-6" th:text="${stats.etapesAValider}">0</div></div></div></div>
+		<div class="col-6 col-md-3"><div class="card text-bg-info stat-card h-100"><div class="card-body"><div class="small">Réunions planifiées</div><div class="display-6" th:text="${stats.reunionsPlanifiees}">0</div></div></div></div>
+		<div class="col-6 col-md-3"><div class="card text-bg-primary stat-card h-100"><div class="card-body"><div class="small">Avancement moyen (stages en cours)</div><div class="display-6" th:text="${stats.avancementMoyen} + ' %'">0 %</div></div></div></div>
+	</div>
+
+	<div class="row g-3">
+		<div class="col-md-5">
+			<div class="card">
+				<div class="card-header">Stages par statut</div>
+				<ul class="list-group list-group-flush">
+					<li class="list-group-item d-flex justify-content-between" th:each="entree : ${stats.stagesParStatut}">
+						<span class="badge" th:classappend="'statut-' + ${entree.key.name()}" th:text="${entree.key.libelle}">statut</span>
+						<strong th:text="${entree.value}">0</strong>
+					</li>
+				</ul>
+			</div>
+		</div>
+		<div class="col-md-7">
+			<div class="card">
+				<div class="card-header">Stages par entreprise</div>
+				<table class="table mb-0">
+					<tbody>
+						<tr th:each="l : ${stats.stagesParEntreprise}">
+							<td th:text="${l.entreprise}">Entreprise</td>
+							<td class="text-end" th:text="${l.nombre}">0</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(stats.stagesParEntreprise)}"><td class="text-muted">Aucun stage</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Connexion')}"></head>
+<body>
+<div class="container">
+	<div class="card login-box shadow-sm">
+		<div class="card-body">
+			<h4 class="card-title mb-1">Gestion des stages</h4>
+			<p class="text-muted">Connectez-vous pour accéder à votre espace.</p>
+			<div class="alert alert-danger" th:if="${param.error}">Email ou mot de passe incorrect.</div>
+			<div class="alert alert-info" th:if="${param.logout}">Vous avez été déconnecté.</div>
+			<form th:action="@{/login}" method="post">
+				<div class="mb-3">
+					<label class="form-label" for="username">Email</label>
+					<input class="form-control" type="text" id="username" name="username" autofocus required/>
+				</div>
+				<div class="mb-3">
+					<label class="form-label" for="password">Mot de passe</label>
+					<input class="form-control" type="password" id="password" name="password" required/>
+				</div>
+				<button class="btn btn-primary w-100" type="submit">Se connecter</button>
+			</form>
+			<hr/>
+			<p class="small text-muted mb-0">
+				Démonstration : <code>admin@iit.tn</code> / <code>admin123</code> ·
+				<code>sami.bensalah@iit.tn</code> / <code>ens123</code> ·
+				<code>yassine.gharbi@iit.tn</code> / <code>etu123</code>
+			</p>
+		</div>
+	</div>
+</div>
+</body>
+</html>

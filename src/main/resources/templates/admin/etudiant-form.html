@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Étudiant')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4" style="max-width: 760px">
+	<h3 class="mb-3" th:text="${form.id == null} ? 'Nouvel étudiant' : 'Modifier l\'étudiant'">Étudiant</h3>
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<div class="card"><div class="card-body">
+		<form th:action="@{/admin/etudiants}" th:object="${form}" method="post">
+			<input type="hidden" th:field="*{id}"/>
+			<div class="row">
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Nom *', 'nom', 'text')}"></div>
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Prénom *', 'prenom', 'text')}"></div>
+			</div>
+			<div th:replace="~{fragments/layout :: champ('Email *', 'email', 'text')}"></div>
+			<div th:replace="~{fragments/layout :: champ(${form.id == null} ? 'Mot de passe *' : 'Nouveau mot de passe (laisser vide pour ne pas changer)', 'motDePasse', 'password')}"></div>
+			<div class="row">
+				<div class="col-md-4" th:insert="~{fragments/layout :: champ('N° étudiant *', 'numeroEtudiant', 'text')}"></div>
+				<div class="col-md-4" th:insert="~{fragments/layout :: champ('Filière', 'filiere', 'text')}"></div>
+				<div class="col-md-4" th:insert="~{fragments/layout :: champ('Niveau', 'niveau', 'text')}"></div>
+			</div>
+			<button class="btn btn-primary" type="submit">Enregistrer</button>
+			<a class="btn btn-outline-secondary" th:href="@{/admin/etudiants}">Annuler</a>
+		</form>
+	</div></div>
+</div>
+</body>
+</html>

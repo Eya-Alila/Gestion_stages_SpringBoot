@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Historique de mes stages')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4">
+	<h3 class="mb-3">Mes stages</h3>
+	<div class="card">
+		<table class="table align-middle mb-0">
+			<thead><tr><th>Sujet</th><th>Entreprise</th><th>Période</th><th>Statut</th><th style="min-width:140px">Avancement</th><th></th></tr></thead>
+			<tbody>
+				<tr th:each="s : ${stages}">
+					<td th:text="${s.sujet}">Sujet</td>
+					<td th:text="${s.entreprise.nom}">Entreprise</td>
+					<td><span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}">début</span> → <span th:text="${#temporals.format(s.dateFin, 'dd/MM/yyyy')}">fin</span></td>
+					<td><span th:replace="~{fragments/layout :: statut(${s.statut})}"></span></td>
+					<td><div th:replace="~{fragments/layout :: barre(${s.avancementGlobal})}"></div></td>
+					<td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/etudiant/stages/{id}(id=${s.id})}">Ouvrir</a></td>
+				</tr>
+				<tr th:if="${#lists.isEmpty(stages)}"><td colspan="6" class="text-muted p-3">Aucun stage enregistré.</td></tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+</body>
+</html>

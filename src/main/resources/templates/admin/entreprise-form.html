@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entreprise')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4" style="max-width: 760px">
+	<h3 class="mb-3" th:text="${form.id == null} ? 'Nouvelle entreprise' : 'Modifier l\'entreprise'">Entreprise</h3>
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<div class="card"><div class="card-body">
+		<form th:action="@{/admin/entreprises}" th:object="${form}" method="post">
+			<input type="hidden" th:field="*{id}"/>
+			<div th:replace="~{fragments/layout :: champ('Nom *', 'nom', 'text')}"></div>
+			<div class="row">
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Secteur d\'activité', 'secteur', 'text')}"></div>
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Ville', 'ville', 'text')}"></div>
+			</div>
+			<div th:replace="~{fragments/layout :: champ('Adresse', 'adresse', 'text')}"></div>
+			<div class="row">
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Email', 'email', 'text')}"></div>
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Téléphone', 'telephone', 'text')}"></div>
+			</div>
+			<div th:replace="~{fragments/layout :: champ('Site web', 'siteWeb', 'text')}"></div>
+			<button class="btn btn-primary" type="submit">Enregistrer</button>
+			<a class="btn btn-outline-secondary" th:href="@{/admin/entreprises}">Annuler</a>
+		</form>
+	</div></div>
+</div>
+</body>
+</html>

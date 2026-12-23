@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erreur')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-5" style="max-width: 640px">
+	<div class="alert alert-danger">
+		<h4 class="alert-heading">Page ou ressource introuvable</h4>
+		<p class="mb-1" th:if="${message}" th:text="${message}"></p>
+		<p class="mb-0 small text-muted" th:if="${status}">Code HTTP : <span th:text="${status}"></span></p>
+	</div>
+	<a class="btn btn-primary" th:href="@{/}">Retour à l'accueil</a>
+</div>
+</body>
+</html>

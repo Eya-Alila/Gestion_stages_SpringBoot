@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon stage')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4">
+	<div class="alert alert-info">
+		<h5 class="alert-heading">Aucun stage enregistré</h5>
+		Aucun stage n'est encore associé à votre compte. Contactez l'administration pédagogique pour qu'elle l'enregistre.
+	</div>
+</div>
+</body>
+</html>

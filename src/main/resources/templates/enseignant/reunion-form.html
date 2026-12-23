@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Réunion de suivi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4" style="max-width: 720px">
+	<h3 class="mb-3">Réunion de suivi — <span th:text="${reunion.stage.etudiant.nomComplet}">Etudiant</span></h3>
+	<div class="card"><div class="card-body">
+		<form th:action="@{/enseignant/reunions/{id}(id=${reunion.id})}" th:object="${form}" method="post">
+			<div class="row">
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Date et heure *', 'dateHeure', 'datetime-local')}"></div>
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Lieu ou lien visio', 'lieu', 'text')}"></div>
+			</div>
+			<div th:replace="~{fragments/layout :: champ('Ordre du jour', 'ordreDuJour', 'text')}"></div>
+			<div class="mb-3">
+				<label class="form-label">Compte rendu</label>
+				<textarea class="form-control" rows="4" th:field="*{compteRendu}"></textarea>
+			</div>
+			<div class="mb-3">
+				<label class="form-label">Statut</label>
+				<select class="form-select" th:field="*{statut}">
+					<option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}">statut</option>
+				</select>
+			</div>
+			<button class="btn btn-primary" type="submit">Enregistrer</button>
+			<a class="btn btn-outline-secondary" th:href="@{/enseignant/stages/{id}(id=${reunion.stage.id})}">Annuler</a>
+		</form>
+	</div></div>
+</div>
+</body>
+</html>

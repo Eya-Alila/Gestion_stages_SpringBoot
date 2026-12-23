@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Espace enseignant')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4">
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<h3 class="mb-3">Bienvenue <span th:text="${utilisateur.prenom}">Prénom</span></h3>
+	<div class="row g-3 mb-4">
+		<div class="col-6 col-md-3"><a class="text-decoration-none" th:href="@{/enseignant/etudiants}"><div class="card text-bg-primary stat-card"><div class="card-body"><div class="small">Étudiants encadrés</div><div class="display-6" th:text="${nbEtudiants}">0</div></div></div></a></div>
+		<div class="col-6 col-md-3"><a class="text-decoration-none" th:href="@{/enseignant/stages}"><div class="card text-bg-success stat-card"><div class="card-body"><div class="small">Stages</div><div class="display-6" th:text="${nbStages}">0</div></div></div></a></div>
+		<div class="col-6 col-md-3"><div class="card text-bg-warning stat-card"><div class="card-body"><div class="small">Étapes à valider</div><div class="display-6" th:text="${#lists.size(etapesAValider)}">0</div></div></div></div>
+		<div class="col-6 col-md-3"><div class="card text-bg-info stat-card"><div class="card-body"><div class="small">Réunions à venir</div><div class="display-6" th:text="${#lists.size(reunions)}">0</div></div></div></div>
+	</div>
+	<div class="row g-3">
+		<div class="col-lg-6">
+			<div class="card">
+				<div class="card-header">Étapes en attente de validation</div>
+				<table class="table mb-0">
+					<tbody>
+						<tr th:each="e : ${etapesAValider}">
+							<td><strong th:text="${e.titre}">Etape</strong><br/><small class="text-muted" th:text="${e.stage.etudiant.nomComplet}">Etudiant</small></td>
+							<td><small th:text="${e.commentaireEtudiant}">commentaire</small></td>
+							<td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/enseignant/stages/{id}(id=${e.stage.id})}">Examiner</a></td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(etapesAValider)}"><td class="text-muted">Aucune étape à valider</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<div class="col-lg-6">
+			<div class="card">
+				<div class="card-header">Prochaines réunions de suivi</div>
+				<table class="table mb-0">
+					<tbody>
+						<tr th:each="r : ${reunions}">
+							<td><strong th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')}">date</strong><br/><small class="text-muted" th:text="${r.stage.etudiant.nomComplet}">Etudiant</small></td>
+							<td><span th:text="${r.lieu}">lieu</span><br/><small th:text="${r.ordreDuJour}">ordre du jour</small></td>
+							<td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/enseignant/stages/{id}(id=${r.stage.id})}">Stage</a></td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(reunions)}"><td class="text-muted">Aucune réunion planifiée</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
+</html>

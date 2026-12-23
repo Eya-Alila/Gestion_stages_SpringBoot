@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Etudiants encadrés')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container py-4">
+	<a class="btn btn-sm btn-outline-secondary mb-3" th:href="@{/admin/enseignants}">← Retour aux enseignants</a>
+	<h3 class="mb-3">Étudiants encadrés par <span th:text="${enseignant.nomComplet}">Enseignant</span></h3>
+	<div class="card">
+		<table class="table mb-0">
+			<thead><tr><th>Nom</th><th>Email</th><th>N° étudiant</th><th>Filière</th></tr></thead>
+			<tbody>
+				<tr th:each="e : ${etudiants}">
+					<td th:text="${e.nomComplet}">Nom</td><td th:text="${e.email}">email</td>
+					<td th:text="${e.numeroEtudiant}">N°</td><td th:text="${e.filiere}">filière</td>
+				</tr>
+				<tr th:if="${#lists.isEmpty(etudiants)}"><td colspan="4" class="text-muted p-3">Aucun étudiant affecté</td></tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+</body>
+</html>

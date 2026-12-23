@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titre)">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title th:text="${titre} + ' · Gestion des stages'">Gestion des stages</title>
+<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}"/>
+<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+
+<!-- Barre de navigation selon le rôle de l'utilisateur connecté -->
+<nav th:fragment="navbar" th:if="${utilisateur != null}" class="navbar navbar-expand navbar-dark bg-primary px-3">
+	<span class="navbar-brand">Gestion des stages</span>
+	<ul class="navbar-nav me-auto" th:with="role=${utilisateur.role.name()}">
+		<th:block th:if="${role == 'ADMIN'}">
+			<li class="nav-item"><a class="nav-link" th:href="@{/admin}">Tableau de bord</a></li>
+			<li class="nav-item"><a class="nav-link" th:href="@{/admin/etudiants}">Étudiants</a></li>
+			<li class="nav-item"><a class="nav-link" th:href="@{/admin/enseignants}">Enseignants</a></li>
+			<li class="nav-item"><a class="nav-link" th:href="@{/admin/entreprises}">Entreprises</a></li>
+			<li class="nav-item"><a class="nav-link" th:href="@{/admin/stages}">Stages</a></li>
+		</th:block>
+		<th:block th:if="${role == 'ENSEIGNANT'}">
+			<li class="nav-item"><a class="nav-link" th:href="@{/enseignant}">Accueil</a></li>
+			<li class="nav-item"><a class="nav-link" th:href="@{/enseignant/etudiants}">Mes étudiants</a></li>
+			<li class="nav-item"><a class="nav-link" th:href="@{/enseignant/stages}">Stages encadrés</a></li>
+		</th:block>
+		<th:block th:if="${role == 'ETUDIANT'}">
+			<li class="nav-item"><a class="nav-link" th:href="@{/etudiant}">Mon stage</a></li>
+			<li class="nav-item"><a class="nav-link" th:href="@{/etudiant/stages}">Historique</a></li>
+		</th:block>
+	</ul>
+	<span class="text-white small me-3">
+		<span th:text="${utilisateur.nomComplet}">Nom</span> (<span th:text="${utilisateur.role.libelle}">rôle</span>)
+	</span>
+	<form th:action="@{/logout}" method="post" class="m-0">
+		<button class="btn btn-outline-light btn-sm" type="submit">Déconnexion</button>
+	</form>
+</nav>
+
+<!-- Messages flash (succès / erreur) -->
+<div th:fragment="messages">
+	<div class="alert alert-success" th:if="${succes}" th:text="${succes}"></div>
+	<div class="alert alert-danger" th:if="${erreur}" th:text="${erreur}"></div>
+</div>
+
+<!-- Badge de statut (étape, stage, réunion) -->
+<span th:fragment="statut(valeur)" class="badge" th:classappend="'statut-' + ${valeur.name()}" th:text="${valeur.libelle}">statut</span>
+
+<!-- Barre de progression en pourcentage -->
+<div th:fragment="barre(pct)" class="progress">
+	<div class="progress-bar" th:style="'width:' + ${pct} + '%'" th:text="${pct} + ' %'">0 %</div>
+</div>
+
+<!-- Champ de formulaire texte avec message d'erreur de validation (dans un bloc th:object) -->
+<div th:fragment="champ(label, nom, type)" class="mb-3">
+	<label class="form-label" th:text="${label}">Libellé</label>
+	<input class="form-control" th:type="${type}" th:field="*{__${nom}__}" th:classappend="${#fields.hasErrors(nom)} ? 'is-invalid'"/>
+	<div class="invalid-feedback" th:errors="*{__${nom}__}"></div>
+</div>
+
+</body>
+</html>
