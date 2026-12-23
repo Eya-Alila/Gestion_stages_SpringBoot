@@ -2,11 +2,17 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Étudiant')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-<div class="container py-4" style="max-width: 760px">
-	<h3 class="mb-3" th:text="${form.id == null} ? 'Nouvel étudiant' : 'Modifier l\'étudiant'">Étudiant</h3>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div class="page-header">
+		<div>
+			<a th:replace="~{fragments/layout :: retour('/admin/etudiants', 'Retour aux étudiants')}"></a>
+			<h1 th:text="${form.id == null} ? 'Nouvel étudiant' : 'Modifier l’étudiant'">Étudiant</h1>
+			<p class="subtitle">Les champs marqués d'une étoile sont obligatoires.</p>
+		</div>
+	</div>
 	<div th:replace="~{fragments/layout :: messages}"></div>
-	<div class="card"><div class="card-body">
+	<div class="card form-card"><div class="card-body p-4">
 		<form th:action="@{/admin/etudiants}" th:object="${form}" method="post">
 			<input type="hidden" th:field="*{id}"/>
 			<div class="row">
@@ -20,10 +26,12 @@
 				<div class="col-md-4" th:insert="~{fragments/layout :: champ('Filière', 'filiere', 'text')}"></div>
 				<div class="col-md-4" th:insert="~{fragments/layout :: champ('Niveau', 'niveau', 'text')}"></div>
 			</div>
-			<button class="btn btn-primary" type="submit">Enregistrer</button>
-			<a class="btn btn-outline-secondary" th:href="@{/admin/etudiants}">Annuler</a>
+			<div class="form-actions">
+				<button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+				<a class="btn btn-outline-secondary" th:href="@{/admin/etudiants}">Annuler</a>
+			</div>
 		</form>
 	</div></div>
-</div>
+</main>
 </body>
 </html>

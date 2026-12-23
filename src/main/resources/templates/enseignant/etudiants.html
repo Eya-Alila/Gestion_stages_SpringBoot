@@ -2,21 +2,26 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Mes étudiants')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-<div class="container py-4">
-	<h3 class="mb-3">Mes étudiants</h3>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div class="page-header">
+		<div>
+			<a th:replace="~{fragments/layout :: retour('/enseignant', 'Retour à l’accueil')}"></a>
+			<h1>Mes étudiants</h1><p class="subtitle">Étudiants qui vous sont affectés.</p>
+		</div>
+	</div>
 	<div class="card">
-		<table class="table mb-0">
-			<thead><tr><th>Nom</th><th>Email</th><th>N° étudiant</th><th>Filière</th><th>Niveau</th></tr></thead>
+		<table class="table table-hover mb-0">
+			<thead><tr><th>Étudiant</th><th>N° étudiant</th><th>Filière</th><th>Niveau</th></tr></thead>
 			<tbody>
 				<tr th:each="e : ${etudiants}">
-					<td th:text="${e.nomComplet}">Nom</td><td th:text="${e.email}">email</td>
+					<td><div class="fw-semibold" th:text="${e.nomComplet}">Nom</div><small class="text-muted" th:text="${e.email}">email</small></td>
 					<td th:text="${e.numeroEtudiant}">N°</td><td th:text="${e.filiere}">filière</td><td th:text="${e.niveau}">niveau</td>
 				</tr>
-				<tr th:if="${#lists.isEmpty(etudiants)}"><td colspan="5" class="text-muted p-3">Aucun étudiant ne vous est affecté pour le moment.</td></tr>
 			</tbody>
 		</table>
+		<th:block th:if="${#lists.isEmpty(etudiants)}"><div th:replace="~{fragments/layout :: vide('people', 'Aucun étudiant ne vous est affecté pour le moment')}"></div></th:block>
 	</div>
-</div>
+</main>
 </body>
 </html>

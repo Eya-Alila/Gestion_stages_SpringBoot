@@ -38,6 +38,12 @@ public class GlobalWebAdvice {
 		return utilisateurService.findByEmail(auth.getName());
 	}
 
+	/** Chemin de la requête courante (pour surligner le lien actif du menu). */
+	@ModelAttribute("chemin")
+	public String cheminCourant(HttpServletRequest request) {
+		return request.getRequestURI();
+	}
+
 	/** Règle métier violée pendant une action : retour à la page précédente avec un message d'erreur. */
 	@ExceptionHandler(BusinessException.class)
 	public String regleMetier(BusinessException ex, HttpServletRequest request, RedirectAttributes ra) {

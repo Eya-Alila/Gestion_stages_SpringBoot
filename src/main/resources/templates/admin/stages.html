@@ -2,40 +2,40 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Stages')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-<div class="container py-4">
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
 	<div th:replace="~{fragments/layout :: messages}"></div>
-	<div class="d-flex justify-content-between align-items-center mb-3">
-		<h3 class="mb-0">Stages</h3>
-		<a class="btn btn-primary" th:href="@{/admin/stages/nouveau}">+ Ajouter un stage</a>
+	<div class="page-header">
+		<div><h1>Stages</h1><p class="subtitle">Tous les stages, leur statut et leur avancement.</p></div>
+		<a class="btn btn-primary" th:href="@{/admin/stages/nouveau}"><i class="bi bi-plus-lg me-1"></i>Ajouter un stage</a>
 	</div>
 	<div class="card">
 		<div class="table-responsive">
 			<table class="table table-hover align-middle mb-0">
-				<thead><tr><th>Sujet</th><th>Étudiant</th><th>Entreprise</th><th>Encadrant</th><th>Période</th><th>Statut</th><th style="min-width:130px">Avancement</th><th></th></tr></thead>
+				<thead><tr><th>Sujet</th><th>Étudiant</th><th>Entreprise</th><th>Encadrant</th><th>Période</th><th>Statut</th><th style="min-width:150px">Avancement</th><th></th></tr></thead>
 				<tbody>
 					<tr th:each="s : ${stages}">
-						<td><a th:href="@{/admin/stages/{id}(id=${s.id})}" th:text="${s.sujet}">Sujet</a></td>
+						<td><a class="fw-semibold text-decoration-none" th:href="@{/admin/stages/{id}(id=${s.id})}" th:text="${s.sujet}">Sujet</a></td>
 						<td th:text="${s.etudiant.nomComplet}">Etudiant</td>
 						<td th:text="${s.entreprise.nom}">Entreprise</td>
 						<td th:text="${s.encadrant != null} ? ${s.encadrant.nomComplet} : '—'">Encadrant</td>
-						<td><span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}">début</span> → <span th:text="${#temporals.format(s.dateFin, 'dd/MM/yyyy')}">fin</span></td>
+						<td class="small text-nowrap"><span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}">début</span> → <span th:text="${#temporals.format(s.dateFin, 'dd/MM/yyyy')}">fin</span></td>
 						<td><span th:replace="~{fragments/layout :: statut(${s.statut})}"></span></td>
 						<td><div th:replace="~{fragments/layout :: barre(${s.avancementGlobal})}"></div></td>
 						<td class="table-actions text-end">
-							<a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/stages/{id}(id=${s.id})}">Suivi</a>
-							<a class="btn btn-sm btn-outline-primary" th:href="@{/admin/stages/{id}/modifier(id=${s.id})}">Modifier</a>
+							<a class="btn btn-sm btn-light-soft" th:href="@{/admin/stages/{id}(id=${s.id})}" title="Voir le suivi"><i class="bi bi-eye"></i></a>
+							<a class="btn btn-sm btn-outline-primary" th:href="@{/admin/stages/{id}/modifier(id=${s.id})}" title="Modifier"><i class="bi bi-pencil"></i></a>
 							<form th:action="@{/admin/stages/{id}/supprimer(id=${s.id})}" method="post" class="d-inline"
 								onsubmit="return confirm('Supprimer ce stage et tout son suivi ?');">
-								<button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button>
+								<button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
 							</form>
 						</td>
 					</tr>
-					<tr th:if="${#lists.isEmpty(stages)}"><td colspan="8" class="text-muted p-3">Aucun stage</td></tr>
 				</tbody>
 			</table>
 		</div>
+		<th:block th:if="${#lists.isEmpty(stages)}"><div th:replace="~{fragments/layout :: vide('briefcase', 'Aucun stage pour le moment')}"></div></th:block>
 	</div>
-</div>
+</main>
 </body>
 </html>

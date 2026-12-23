@@ -245,4 +245,38 @@ class WebSsrTests {
 				.andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/etudiant/stages/" + stage.getId()))
 				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash().attribute("erreur", containsString("déjà validée")));
 	}
+
+	/** Garantit qu'aucun gabarit Thymeleaf n'échoue au rendu (formulaires de création/modification inclus). */
+	@Test
+	void toutesLesPagesSeRendentSansErreur() throws Exception {
+		Long idEns = enseignantService.findByEmail("sami@iit.tn").getId();
+		Long idEtu = etudiantService.findByEmail("yassine@iit.tn").getId();
+		Long idEntreprise = entrepriseService.findAll().get(0).getId();
+
+		mvc.perform(post("/enseignant/stages/" + stage.getId() + "/reunions").with(sami()).with(csrf())
+				.param("dateHeure", java.time.LocalDateTime.now().plusDays(2).withNano(0).toString()).param("lieu", "B12"));
+		mvc.perform(post("/enseignant/stages/" + stage.getId() + "/observations").with(sami()).with(csrf())
+				.param("type", "OBSERVATION").param("contenu", "RAS"));
+		mvc.perform(post("/etudiant/stages/" + stage.getId() + "/livrables").with(yassine()).with(csrf())
+				.param("titre", "Rapport").param("lien", "https://git.example/r"));
+
+		String[] pagesAdmin = { "/admin", "/admin/etudiants", "/admin/etudiants/nouveau", "/admin/etudiants/" + idEtu + "/modifier",
+				"/admin/enseignants", "/admin/enseignants/nouveau", "/admin/enseignants/" + idEns + "/modifier",
+				"/admin/enseignants/" + idEns + "/etudiants",
+				"/admin/entreprises", "/admin/entreprises/nouveau", "/admin/entreprises/" + idEntreprise + "/modifier",
+				"/admin/stages", "/admin/stages/nouveau", "/admin/stages/" + stage.getId() + "/modifier", "/admin/stages/" + stage.getId() };
+		for (String page : pagesAdmin) {
+			mvc.perform(get(page).with(admin())).andExpect(status().isOk());
+		}
+		String[] pagesEnseignant = { "/enseignant", "/enseignant/etudiants", "/enseignant/stages", "/enseignant/stages/" + stage.getId() };
+		for (String page : pagesEnseignant) {
+			mvc.perform(get(page).with(sami())).andExpect(status().isOk());
+		}
+		String[] pagesEtudiant = { "/etudiant", "/etudiant/stages", "/etudiant/stages/" + stage.getId() };
+		for (String page : pagesEtudiant) {
+			mvc.perform(get(page).with(yassine())).andExpect(status().isOk());
+		}
+		mvc.perform(get("/admin/entreprises/nouveau").with(admin())).andExpect(content().string(containsString("Retour")))
+				.andExpect(content().string(containsString("Secteur d’activité")));
+	}
 }

@@ -5,54 +5,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title th:text="${titre} + ' · Gestion des stages'">Gestion des stages</title>
 <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}"/>
+<link rel="stylesheet" th:href="@{/css/bootstrap-icons.min.css}"/>
 <link rel="stylesheet" th:href="@{/css/app.css}"/>
 </head>
 <body>
 
-<!-- Barre de navigation selon le rôle de l'utilisateur connecté -->
-<nav th:fragment="navbar" th:if="${utilisateur != null}" class="navbar navbar-expand navbar-dark bg-primary px-3">
-	<span class="navbar-brand">Gestion des stages</span>
-	<ul class="navbar-nav me-auto" th:with="role=${utilisateur.role.name()}">
-		<th:block th:if="${role == 'ADMIN'}">
-			<li class="nav-item"><a class="nav-link" th:href="@{/admin}">Tableau de bord</a></li>
-			<li class="nav-item"><a class="nav-link" th:href="@{/admin/etudiants}">Étudiants</a></li>
-			<li class="nav-item"><a class="nav-link" th:href="@{/admin/enseignants}">Enseignants</a></li>
-			<li class="nav-item"><a class="nav-link" th:href="@{/admin/entreprises}">Entreprises</a></li>
-			<li class="nav-item"><a class="nav-link" th:href="@{/admin/stages}">Stages</a></li>
-		</th:block>
-		<th:block th:if="${role == 'ENSEIGNANT'}">
-			<li class="nav-item"><a class="nav-link" th:href="@{/enseignant}">Accueil</a></li>
-			<li class="nav-item"><a class="nav-link" th:href="@{/enseignant/etudiants}">Mes étudiants</a></li>
-			<li class="nav-item"><a class="nav-link" th:href="@{/enseignant/stages}">Stages encadrés</a></li>
-		</th:block>
-		<th:block th:if="${role == 'ETUDIANT'}">
-			<li class="nav-item"><a class="nav-link" th:href="@{/etudiant}">Mon stage</a></li>
-			<li class="nav-item"><a class="nav-link" th:href="@{/etudiant/stages}">Historique</a></li>
-		</th:block>
-	</ul>
-	<span class="text-white small me-3">
-		<span th:text="${utilisateur.nomComplet}">Nom</span> (<span th:text="${utilisateur.role.libelle}">rôle</span>)
-	</span>
-	<form th:action="@{/logout}" method="post" class="m-0">
-		<button class="btn btn-outline-light btn-sm" type="submit">Déconnexion</button>
-	</form>
-</nav>
+<!-- Barre latérale de navigation (menu selon le rôle, lien actif surligné d'après l'URL courante) -->
+<aside th:fragment="navbar" th:if="${utilisateur != null}" class="sidebar" th:with="role=${utilisateur.role.name()}">
+	<a class="sidebar-brand" th:href="@{/}">
+		<span class="logo"><i class="bi bi-mortarboard-fill"></i></span>
+		<span><strong>Gestion des stages</strong><small>Suivi des étudiants</small></span>
+	</a>
 
-<!-- Messages flash (succès / erreur) -->
+	<ul class="nav flex-column" th:if="${role == 'ADMIN'}">
+		<li class="sidebar-section">Pilotage</li>
+		<li><a class="nav-link" th:classappend="${chemin == '/admin'} ? 'active'" th:href="@{/admin}"><i class="bi bi-speedometer2"></i><span>Tableau de bord</span></a></li>
+		<li><a class="nav-link" th:classappend="${#strings.startsWith(chemin, '/admin/stages')} ? 'active'" th:href="@{/admin/stages}"><i class="bi bi-briefcase"></i><span>Stages</span></a></li>
+		<li class="sidebar-section">Annuaire</li>
+		<li><a class="nav-link" th:classappend="${#strings.startsWith(chemin, '/admin/etudiants')} ? 'active'" th:href="@{/admin/etudiants}"><i class="bi bi-people"></i><span>Étudiants</span></a></li>
+		<li><a class="nav-link" th:classappend="${#strings.startsWith(chemin, '/admin/enseignants')} ? 'active'" th:href="@{/admin/enseignants}"><i class="bi bi-person-workspace"></i><span>Enseignants</span></a></li>
+		<li><a class="nav-link" th:classappend="${#strings.startsWith(chemin, '/admin/entreprises')} ? 'active'" th:href="@{/admin/entreprises}"><i class="bi bi-buildings"></i><span>Entreprises</span></a></li>
+	</ul>
+	<ul class="nav flex-column" th:if="${role == 'ENSEIGNANT'}">
+		<li class="sidebar-section">Encadrement</li>
+		<li><a class="nav-link" th:classappend="${chemin == '/enseignant'} ? 'active'" th:href="@{/enseignant}"><i class="bi bi-house-door"></i><span>Accueil</span></a></li>
+		<li><a class="nav-link" th:classappend="${#strings.startsWith(chemin, '/enseignant/etudiants')} ? 'active'" th:href="@{/enseignant/etudiants}"><i class="bi bi-people"></i><span>Mes étudiants</span></a></li>
+		<li><a class="nav-link" th:classappend="${#strings.startsWith(chemin, '/enseignant/stages') or #strings.startsWith(chemin, '/enseignant/reunions')} ? 'active'" th:href="@{/enseignant/stages}"><i class="bi bi-briefcase"></i><span>Stages encadrés</span></a></li>
+	</ul>
+	<ul class="nav flex-column" th:if="${role == 'ETUDIANT'}">
+		<li class="sidebar-section">Mon espace</li>
+		<li><a class="nav-link" th:classappend="${chemin == '/etudiant'} ? 'active'" th:href="@{/etudiant}"><i class="bi bi-briefcase"></i><span>Mon stage</span></a></li>
+		<li><a class="nav-link" th:classappend="${#strings.startsWith(chemin, '/etudiant/stages')} ? 'active'" th:href="@{/etudiant/stages}"><i class="bi bi-clock-history"></i><span>Historique</span></a></li>
+	</ul>
+
+	<div class="sidebar-user">
+		<div class="d-flex align-items-center gap-2 mb-2">
+			<span class="avatar" th:text="${#strings.substring(utilisateur.prenom, 0, 1)}">U</span>
+			<div>
+				<div class="name" th:text="${utilisateur.nomComplet}">Nom</div>
+				<div class="role" th:text="${utilisateur.role.libelle}">Rôle</div>
+			</div>
+		</div>
+		<form th:action="@{/logout}" method="post" class="m-0">
+			<button class="btn btn-sm btn-logout w-100" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Déconnexion</button>
+		</form>
+	</div>
+</aside>
+
+<!-- Messages flash (succès / erreur), masqués automatiquement -->
 <div th:fragment="messages">
-	<div class="alert alert-success" th:if="${succes}" th:text="${succes}"></div>
-	<div class="alert alert-danger" th:if="${erreur}" th:text="${erreur}"></div>
+	<div class="alert alert-success flash" th:if="${succes}"><i class="bi bi-check-circle-fill"></i><span th:text="${succes}"></span></div>
+	<div class="alert alert-danger flash" th:if="${erreur}"><i class="bi bi-exclamation-triangle-fill"></i><span th:text="${erreur}"></span></div>
+	<script th:if="${succes}">
+		setTimeout(function () { document.querySelectorAll('.alert-success.flash').forEach(function (a) { a.style.transition = 'opacity .5s'; a.style.opacity = 0; setTimeout(function () { a.remove(); }, 500); }); }, 4500);
+	</script>
 </div>
+
+<!-- Bouton de retour vers une page parente -->
+<a th:fragment="retour(url, libelle)" class="btn-back" th:href="@{${url}}"><i class="bi bi-arrow-left"></i><span th:text="${libelle}">Retour</span></a>
+
+<!-- Carte de statistique -->
+<div th:fragment="stat(icone, ton, valeur, libelle)" class="stat">
+	<span class="icon" th:classappend="'tone-' + ${ton}"><i class="bi" th:classappend="'bi-' + ${icone}"></i></span>
+	<div><div class="value" th:text="${valeur}">0</div><div class="label" th:text="${libelle}">libellé</div></div>
+</div>
+
+<!-- Etat vide d'une liste -->
+<div th:fragment="vide(icone, texte)" class="empty"><i class="bi" th:classappend="'bi-' + ${icone}"></i><span th:text="${texte}">Aucun élément</span></div>
 
 <!-- Badge de statut (étape, stage, réunion) -->
 <span th:fragment="statut(valeur)" class="badge" th:classappend="'statut-' + ${valeur.name()}" th:text="${valeur.libelle}">statut</span>
 
 <!-- Barre de progression en pourcentage -->
-<div th:fragment="barre(pct)" class="progress">
-	<div class="progress-bar" th:style="'width:' + ${pct} + '%'" th:text="${pct} + ' %'">0 %</div>
+<div th:fragment="barre(pct)" class="d-flex align-items-center gap-2">
+	<div class="progress flex-grow-1"><div class="progress-bar" th:style="'width:' + ${pct} + '%'"></div></div>
+	<span class="progress-label" th:text="${pct} + ' %'">0 %</span>
 </div>
 
-<!-- Champ de formulaire texte avec message d'erreur de validation (dans un bloc th:object) -->
+<!-- Champ de formulaire avec message d'erreur de validation (dans un bloc th:object) -->
 <div th:fragment="champ(label, nom, type)" class="mb-3">
 	<label class="form-label" th:text="${label}">Libellé</label>
 	<input class="form-control" th:type="${type}" th:field="*{__${nom}__}" th:classappend="${#fields.hasErrors(nom)} ? 'is-invalid'"/>
