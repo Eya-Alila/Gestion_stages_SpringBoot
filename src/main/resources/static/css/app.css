@@ -168,3 +168,14 @@ a.stat:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(16, 24, 
 .demo-accounts { background: #f8fafc; border: 1px dashed #d9dde8; border-radius: .8rem; padding: .8rem 1rem; font-size: .8rem; }
 .demo-accounts button { border: 0; background: none; padding: .15rem 0; color: #4f46e5; text-align: left; width: 100%; }
 .demo-accounts button:hover { text-decoration: underline; }
+
+/* ---------- Bouton oeil des champs mot de passe ---------- */
+.pwd-wrap { position: relative; }
+.pwd-wrap > .form-control { padding-right: 2.75rem; }
+.pwd-wrap:has(.is-invalid) + .invalid-feedback { display: block; }
+.pwd-toggle { border: 0; background: transparent; color: #64748b; cursor: pointer; padding: 0 .85rem; line-height: 1; }
+.pwd-toggle:hover, .pwd-toggle:focus-visible { color: var(--bs-primary); outline: none; }
+.pwd-wrap > .pwd-toggle { position: absolute; top: 0; right: 0; height: 100%; }
+.pwd-wrap:has(.is-invalid) > .pwd-toggle { right: 1.6rem; }
+.pwd-toggle-group { border: 1px solid var(--bs-border-color); border-left: 0; background: #fff; border-radius: 0 .6rem .6rem 0; }
+.input-group > .form-control:has(+ .pwd-toggle-group) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
