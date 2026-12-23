@@ -3,21 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gestion des stages - Interface CSR</title>
+<title>Gestion des stages · Interface CSR</title>
 <link rel="stylesheet" href="/css/bootstrap.min.css">
+<link rel="stylesheet" href="bootstrap-icons.min.css">
 <link rel="stylesheet" href="csr.css">
 </head>
 <body>
-<header id="navbar" class="navbar navbar-dark bg-primary px-3 d-none">
-	<span class="navbar-brand mb-0 h1">Gestion des stages <small class="badge text-bg-light ms-2">CSR</small></span>
-	<nav id="menu" class="nav flex-grow-1 ms-3"></nav>
-	<span id="userinfo" class="text-white small me-3"></span>
-	<button class="btn btn-outline-light btn-sm" data-action="logout">Déconnexion</button>
-</header>
-<div class="container py-4">
+<aside id="sidebar" class="sidebar d-none"></aside>
+<main id="main">
 	<div id="flash"></div>
-	<main id="content"></main>
-</div>
+	<div id="content"></div>
+</main>
 <script src="password-toggle.js" defer></script>
 <script src="csr.js"></script>
 </body>
