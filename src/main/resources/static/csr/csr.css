@@ -6,3 +6,10 @@ body { background: #f5f7fa; }
 .progress { height: 1.1rem; }
 .table-actions { white-space: nowrap; }
 .login-box { max-width: 420px; margin: 6vh auto; }
+
+/* ---------- Bouton oeil des champs mot de passe ---------- */
+.pwd-wrap { position: relative; }
+.pwd-wrap > .form-control { padding-right: 2.75rem; }
+.pwd-toggle { border: 0; background: transparent; color: #64748b; cursor: pointer; padding: 0 .85rem; line-height: 1; }
+.pwd-toggle:hover, .pwd-toggle:focus-visible { color: #0d6efd; outline: none; }
+.pwd-wrap > .pwd-toggle { position: absolute; top: 0; right: 0; height: 100%; }
