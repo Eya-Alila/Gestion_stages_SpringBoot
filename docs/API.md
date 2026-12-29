@@ -93,5 +93,8 @@ curl -X PUT -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json
 
 ## Interface CSR
 
-`http://localhost:8080/csr/index.html` : application JavaScript (fichiers `static/csr/`) qui consomme cette API
+`http://localhost:3000/csr/index.html` (port 8080 sans Docker) : application JavaScript (dossier `frontend/public/csr/`, servie par le Tomcat du conteneur front) qui consomme cette API
 avec `fetch` et conserve le jeton dans `sessionStorage`.
+
+La page (port 3000) et l'API (port 8080) ont deux origines différentes : le back autorise celle du front par **CORS**
+(`app.cors.origins`, variable `CORS_ORIGINS`).
