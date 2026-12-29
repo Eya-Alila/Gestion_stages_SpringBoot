@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Application Tomcat "/csr" : fichiers statiques de l'interface CSR -->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
+	version="6.1">
+
+	<!-- Le navigateur verifie a chaque visite si un fichier a change -->
+	<filter>
+		<filter-name>expires</filter-name>
+		<filter-class>org.apache.catalina.filters.ExpiresFilter</filter-class>
+		<init-param>
+			<param-name>ExpiresDefault</param-name>
+			<param-value>access plus 0 seconds</param-value>
+		</init-param>
+	</filter>
+	<filter-mapping>
+		<filter-name>expires</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
+
+	<welcome-file-list>
+		<welcome-file>index.html</welcome-file>
+	</welcome-file-list>
+</web-app>

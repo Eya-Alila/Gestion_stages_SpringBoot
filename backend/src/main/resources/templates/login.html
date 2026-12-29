@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Connexion')}"></head>
+<body>
+<div class="login-page">
+	<div class="login-box">
+		<div class="logo"><i class="bi bi-mortarboard-fill"></i></div>
+		<h1 class="h4 fw-bold mb-1">Gestion des stages</h1>
+		<p class="text-muted mb-4">Connectez-vous pour accéder à votre espace.</p>
+		<div class="alert alert-danger" th:if="${param.error}"><i class="bi bi-exclamation-triangle-fill"></i>Email ou mot de passe incorrect.</div>
+		<div class="alert alert-info" th:if="${param.logout}"><i class="bi bi-info-circle-fill"></i>Vous avez été déconnecté.</div>
+		<form th:action="@{/login}" method="post">
+			<div class="mb-3">
+				<label class="form-label" for="username">Adresse email</label>
+				<div class="input-group">
+					<span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+					<input class="form-control" type="text" id="username" name="username" placeholder="prenom.nom@iit.tn" autofocus="autofocus" required="required"/>
+				</div>
+			</div>
+			<div class="mb-4">
+				<label class="form-label" for="password">Mot de passe</label>
+				<div class="input-group">
+					<span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+					<input class="form-control" type="password" id="password" name="password" placeholder="••••••••" required="required"/>
+				</div>
+			</div>
+			<button class="btn btn-primary w-100 py-2" type="submit">Se connecter <i class="bi bi-arrow-right ms-1"></i></button>
+		</form>
+		<div class="demo-accounts mt-4">
+			<div class="fw-semibold mb-1"><i class="bi bi-magic me-1"></i>Comptes de démonstration (cliquer pour remplir)</div>
+			<button type="button" data-u="admin@iit.tn" data-p="admin123"><i class="bi bi-shield-check me-1"></i>Administrateur — admin@iit.tn</button>
+			<button type="button" data-u="sami.bensalah@iit.tn" data-p="ens123"><i class="bi bi-person-workspace me-1"></i>Enseignant — sami.bensalah@iit.tn</button>
+			<button type="button" data-u="yassine.gharbi@iit.tn" data-p="etu123"><i class="bi bi-person me-1"></i>Étudiant — yassine.gharbi@iit.tn</button>
+		</div>
+	</div>
+</div>
+<script>
+	document.querySelectorAll('.demo-accounts button').forEach(function (b) {
+		b.addEventListener('click', function () {
+			document.getElementById('username').value = b.dataset.u;
+			document.getElementById('password').value = b.dataset.p;
+		});
+	});
+</script>
+</body>
+</html>

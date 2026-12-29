@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entreprises')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<div class="page-header">
+		<div><h1>Entreprises d'accueil</h1><p class="subtitle">Entreprises partenaires qui accueillent les stagiaires.</p></div>
+		<a class="btn btn-primary" th:href="@{/admin/entreprises/nouveau}"><i class="bi bi-plus-lg me-1"></i>Ajouter une entreprise</a>
+	</div>
+	<div class="card">
+		<div class="table-responsive">
+			<table class="table table-hover align-middle mb-0">
+				<thead><tr><th>Entreprise</th><th>Secteur</th><th>Ville</th><th>Contact</th><th>Stages</th><th></th></tr></thead>
+				<tbody>
+					<tr th:each="e : ${entreprises}">
+						<td class="fw-semibold" th:text="${e.nom}">Nom</td>
+						<td th:text="${e.secteur}">secteur</td>
+						<td th:text="${e.ville}">ville</td>
+						<td><span th:text="${e.email}">email</span><br/><small class="text-muted" th:text="${e.telephone}">tél</small></td>
+						<td><span class="badge tone-indigo" th:text="${#lists.size(e.stages)}">0</span></td>
+						<td class="table-actions text-end">
+							<a class="btn btn-sm btn-outline-primary" th:href="@{/admin/entreprises/{id}/modifier(id=${e.id})}" title="Modifier"><i class="bi bi-pencil"></i></a>
+							<form th:action="@{/admin/entreprises/{id}/supprimer(id=${e.id})}" method="post" class="d-inline"
+								onsubmit="return confirm('Supprimer cette entreprise ?');">
+								<button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
+							</form>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<th:block th:if="${#lists.isEmpty(entreprises)}"><div th:replace="~{fragments/layout :: vide('buildings', 'Aucune entreprise pour le moment')}"></div></th:block>
+	</div>
+</main>
+</body>
+</html>

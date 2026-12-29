@@ -7,14 +7,34 @@ les entreprises d'accueil, les enseignants encadrants et les étapes du suivi de
 
 * **SSR** : interface web Spring MVC + Thymeleaf (connexion par formulaire, session) — `/`
 * **API REST** sécurisée par **JWT** (stateless) — `/api/**`
-* **CSR** : interface JavaScript qui consomme l'API REST — `/csr/index.html`
+* **CSR** : interface JavaScript qui consomme l'API REST — `/csr/index.html`, servie par Tomcat
 * **Persistance** : Spring Data JPA / Hibernate sur MySQL (H2 pour le profil `h2` et les tests)
-* **Déploiement** : Docker + Docker Compose
+* **Déploiement** : Docker Compose, 3 conteneurs (front, back, base)
+
+## Architecture
+
+```
+SSR : navigateur ──► back (Spring Boot, port 8080) ──► db (MySQL)
+                     pages Thymeleaf, session
+
+CSR : navigateur ──► front (Tomcat, port 3000)         1. charge la page /csr/
+      navigateur ──► back (/api, port 8080) ──► db     2. demande les données (JWT, CORS)
+```
+
+| Dossier | Conteneur | Contenu |
+|---------|-----------|---------|
+| `frontend/` | `stages-front` | Interface CSR servie par Tomcat 11 |
+| `backend/` | `stages-back` | Application Spring Boot : API REST, pages SSR, métier, persistance |
+| — | `stages-mysql` | Image officielle MySQL 8.4, volume `mysql_data` |
+
+Les pages SSR restent dans le back, car c'est Spring Boot qui les génère avec Thymeleaf.
+Elles ne passent pas par le front : si `stages-front` est arrêté, le SSR continue de fonctionner.
+Le Tomcat du back est intégré à Spring Boot ; celui du front sert seulement les fichiers de l'interface CSR.
 
 ## Technologies
 
 Java 21 · Spring Boot 4.0.9 · Spring MVC · Spring Data JPA · Thymeleaf · Spring Security 7 (formulaire + JWT) ·
-Bean Validation · MySQL 8 · H2 · Docker · Maven.
+Bean Validation · MySQL 8 · H2 · Tomcat 11 · Docker · Maven.
 
 ## Prérequis
 
@@ -24,22 +44,27 @@ Bean Validation · MySQL 8 · H2 · Docker · Maven.
 ## Démarrage rapide
 
 ```bash
-# 1) Sans MySQL (base H2 en mémoire)
+# 1) Avec Docker (front + back + MySQL), depuis la racine du projet
+docker compose up --build
+
+# 2) Sans Docker ni MySQL (base H2 en mémoire)
+cd backend
 mvnw spring-boot:run -Dspring-boot.run.profiles=h2
 
-# 2) Avec MySQL local (base "gestion_stages" créée automatiquement, root sans mot de passe)
-mvnw spring-boot:run
+# 3) Sans Docker, avec MySQL local (base "gestion_stages" créée automatiquement, root sans mot de passe)
+cd backend
+mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 #    variables possibles : DB_URL, DB_USERNAME, DB_PASSWORD, JWT_SECRET
-
-# 3) Avec Docker (application + MySQL)
-docker compose up --build
 ```
 
-Application : <http://localhost:8080> — comptes de démonstration dans [docs/TRAVAIL_EQUIPE.md](docs/TRAVAIL_EQUIPE.md).
+Avec Docker : SSR <http://localhost:8080>, CSR <http://localhost:3000/csr/index.html>.
+Sans Docker : SSR <http://localhost:8080>, CSR <http://localhost:8080/csr/index.html>.
+Comptes de démonstration dans [docs/TRAVAIL_EQUIPE.md](docs/TRAVAIL_EQUIPE.md).
 
 ## Tests
 
 ```bash
+cd backend
 mvnw test
 ```
 

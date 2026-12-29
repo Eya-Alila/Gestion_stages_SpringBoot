@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entreprise')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div class="page-header">
+		<div>
+			<a th:replace="~{fragments/layout :: retour('/admin/entreprises', 'Retour aux entreprises')}"></a>
+			<h1 th:text="${form.id == null} ? 'Nouvelle entreprise' : 'Modifier l’entreprise'">Entreprise</h1>
+			<p class="subtitle">Les champs marqués d'une étoile sont obligatoires.</p>
+		</div>
+	</div>
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<div class="card form-card"><div class="card-body p-4">
+		<form th:action="@{/admin/entreprises}" th:object="${form}" method="post">
+			<input type="hidden" th:field="*{id}"/>
+			<div th:replace="~{fragments/layout :: champ('Nom *', 'nom', 'text')}"></div>
+			<div class="row">
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Secteur d’activité', 'secteur', 'text')}"></div>
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Ville', 'ville', 'text')}"></div>
+			</div>
+			<div th:replace="~{fragments/layout :: champ('Adresse', 'adresse', 'text')}"></div>
+			<div class="row">
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Email', 'email', 'text')}"></div>
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Téléphone', 'telephone', 'text')}"></div>
+			</div>
+			<div th:replace="~{fragments/layout :: champ('Site web', 'siteWeb', 'text')}"></div>
+			<div class="form-actions">
+				<button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+				<a class="btn btn-outline-secondary" th:href="@{/admin/entreprises}">Annuler</a>
+			</div>
+		</form>
+	</div></div>
+</main>
+</body>
+</html>

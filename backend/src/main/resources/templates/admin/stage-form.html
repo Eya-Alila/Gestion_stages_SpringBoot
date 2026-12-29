@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stage')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div class="page-header">
+		<div>
+			<a th:replace="~{fragments/layout :: retour('/admin/stages', 'Retour aux stages')}"></a>
+			<h1 th:text="${form.id == null} ? 'Nouveau stage' : 'Modifier le stage'">Stage</h1>
+			<p class="subtitle">Les champs marqués d'une étoile sont obligatoires.</p>
+		</div>
+	</div>
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<div class="card form-card"><div class="card-body p-4">
+		<form th:action="@{/admin/stages}" th:object="${form}" method="post">
+			<input type="hidden" th:field="*{id}"/>
+			<div class="row">
+				<div class="col-md-6 mb-3">
+					<label class="form-label">Étudiant *</label>
+					<select class="form-select" th:field="*{etudiantId}" th:disabled="${form.id != null}" th:classappend="${#fields.hasErrors('etudiantId')} ? 'is-invalid'">
+						<option value="">— choisir —</option>
+						<option th:each="e : ${etudiants}" th:value="${e.id}" th:text="${e.nomComplet} + ' (' + ${e.numeroEtudiant} + ')'">Etudiant</option>
+					</select>
+					<div class="invalid-feedback" th:errors="*{etudiantId}"></div>
+					<div class="form-text" th:if="${form.id != null}">L'étudiant d'un stage ne peut pas être modifié.</div>
+				</div>
+				<div class="col-md-6 mb-3">
+					<label class="form-label">Entreprise d'accueil *</label>
+					<select class="form-select" th:field="*{entrepriseId}" th:classappend="${#fields.hasErrors('entrepriseId')} ? 'is-invalid'">
+						<option value="">— choisir —</option>
+						<option th:each="e : ${entreprises}" th:value="${e.id}" th:text="${e.nom}">Entreprise</option>
+					</select>
+					<div class="invalid-feedback" th:errors="*{entrepriseId}"></div>
+				</div>
+			</div>
+			<div th:replace="~{fragments/layout :: champ('Sujet *', 'sujet', 'text')}"></div>
+			<div class="mb-3">
+				<label class="form-label">Description</label>
+				<textarea class="form-control" rows="3" th:field="*{description}" th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+				<div class="invalid-feedback" th:errors="*{description}"></div>
+			</div>
+			<div class="row">
+				<div class="col-md-4" th:insert="~{fragments/layout :: champ('Date de début *', 'dateDebut', 'date')}"></div>
+				<div class="col-md-4" th:insert="~{fragments/layout :: champ('Date de fin *', 'dateFin', 'date')}"></div>
+				<div class="col-md-4 mb-3">
+					<label class="form-label">Statut</label>
+					<select class="form-select" th:field="*{statut}">
+						<option th:each="st : ${statuts}" th:value="${st}" th:text="${st.libelle}">statut</option>
+					</select>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Tuteur en entreprise', 'tuteurNom', 'text')}"></div>
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Email du tuteur', 'tuteurEmail', 'text')}"></div>
+			</div>
+			<div class="form-actions">
+				<button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+				<a class="btn btn-outline-secondary" th:href="@{/admin/stages}">Annuler</a>
+			</div>
+		</form>
+	</div></div>
+</main>
+</body>
+</html>

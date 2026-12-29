@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Enseignants')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<div class="page-header">
+		<div><h1>Enseignants</h1><p class="subtitle">Enseignants encadrants et nombre d'étudiants affectés.</p></div>
+		<a class="btn btn-primary" th:href="@{/admin/enseignants/nouveau}"><i class="bi bi-plus-lg me-1"></i>Ajouter un enseignant</a>
+	</div>
+	<div class="card">
+		<div class="table-responsive">
+			<table class="table table-hover align-middle mb-0">
+				<thead><tr><th>Enseignant</th><th>Département</th><th>Spécialité</th><th>Étudiants</th><th></th></tr></thead>
+				<tbody>
+					<tr th:each="e : ${enseignants}">
+						<td>
+							<div class="fw-semibold" th:text="${e.nomComplet}">Nom</div>
+							<small class="text-muted" th:text="${e.email}">email</small>
+						</td>
+						<td th:text="${e.departement}">département</td>
+						<td th:text="${e.specialite}">spécialité</td>
+						<td><a class="badge tone-indigo text-decoration-none" th:href="@{/admin/enseignants/{id}/etudiants(id=${e.id})}"><i class="bi bi-people me-1"></i><span th:text="${#lists.size(e.etudiants)}">0</span></a></td>
+						<td class="table-actions text-end">
+							<a class="btn btn-sm btn-outline-primary" th:href="@{/admin/enseignants/{id}/modifier(id=${e.id})}" title="Modifier"><i class="bi bi-pencil"></i></a>
+							<form th:action="@{/admin/enseignants/{id}/supprimer(id=${e.id})}" method="post" class="d-inline"
+								onsubmit="return confirm('Supprimer cet enseignant ?');">
+								<button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
+							</form>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<th:block th:if="${#lists.isEmpty(enseignants)}"><div th:replace="~{fragments/layout :: vide('person-workspace', 'Aucun enseignant pour le moment')}"></div></th:block>
+	</div>
+</main>
+</body>
+</html>

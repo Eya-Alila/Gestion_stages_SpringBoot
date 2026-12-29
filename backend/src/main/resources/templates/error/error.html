@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erreur')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div class="card mx-auto text-center" style="max-width: 560px">
+		<div class="card-body p-5">
+			<div class="stat mx-auto border-0 shadow-none justify-content-center"><span class="icon tone-rose"><i class="bi bi-exclamation-triangle"></i></span></div>
+			<h1 class="h3 fw-bold mt-3">Une erreur est survenue</h1>
+			<p class="text-muted mb-1" th:if="${message}" th:text="${message}"></p>
+			<p class="small text-muted" th:if="${status}">Code HTTP : <span th:text="${status}"></span></p>
+			<div class="d-flex gap-2 justify-content-center mt-4">
+				<a class="btn btn-outline-secondary" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+				<a class="btn btn-primary" th:href="@{/}"><i class="bi bi-house me-1"></i>Accueil</a>
+			</div>
+		</div>
+	</div>
+</main>
+</body>
+</html>

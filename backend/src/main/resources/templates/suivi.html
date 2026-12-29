@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Suivi du stage')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<!--
+  Page de suivi d'un stage, partagée par les trois rôles (variable roleSuivi) :
+  ADMIN = lecture seule, ENSEIGNANT = encadrement, ETUDIANT = déclaration d'avancement et livrables.
+-->
+<main class="content" th:with="ens=${roleSuivi == 'ENSEIGNANT'}, etu=${roleSuivi == 'ETUDIANT'}">
+	<div th:replace="~{fragments/layout :: messages}"></div>
+
+	<div class="page-header">
+		<div>
+			<th:block th:if="${roleSuivi == 'ADMIN'}"><a th:replace="~{fragments/layout :: retour('/admin/stages', 'Retour aux stages')}"></a></th:block>
+			<th:block th:if="${ens}"><a th:replace="~{fragments/layout :: retour('/enseignant/stages', 'Retour aux stages encadrés')}"></a></th:block>
+			<th:block th:if="${etu}"><a th:replace="~{fragments/layout :: retour('/etudiant/stages', 'Historique de mes stages')}"></a></th:block>
+			<h1>Suivi du stage</h1>
+		</div>
+		<a class="btn btn-light-soft" th:if="${roleSuivi == 'ADMIN'}" th:href="@{/admin/stages/{id}/modifier(id=${stage.id})}"><i class="bi bi-pencil me-1"></i>Modifier le stage</a>
+	</div>
+
+	<!-- Informations du stage -->
+	<div class="card stage-hero mb-4">
+		<div class="card-body p-4">
+			<div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+				<div>
+					<h2 class="mb-1" th:text="${stage.sujet}">Sujet</h2>
+					<p class="text-muted mb-0" th:text="${stage.description}">Description</p>
+				</div>
+				<span th:replace="~{fragments/layout :: statut(${stage.statut})}"></span>
+			</div>
+			<div class="row g-3 mt-2">
+				<div class="col-md-6 col-xl-3"><div class="meta"><i class="bi bi-person"></i><div><div class="k">Étudiant</div><div class="v" th:text="${stage.etudiant.nomComplet}">étudiant</div></div></div></div>
+				<div class="col-md-6 col-xl-3"><div class="meta"><i class="bi bi-buildings"></i><div><div class="k">Entreprise</div><div class="v" th:text="${stage.entreprise.nom}">entreprise</div></div></div></div>
+				<div class="col-md-6 col-xl-3"><div class="meta"><i class="bi bi-person-workspace"></i><div><div class="k">Encadrant</div><div class="v" th:text="${stage.encadrant != null} ? ${stage.encadrant.nomComplet} : 'Non affecté'">encadrant</div></div></div></div>
+				<div class="col-md-6 col-xl-3"><div class="meta"><i class="bi bi-calendar-range"></i><div><div class="k">Période</div><div class="v"><span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')}">début</span> → <span th:text="${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}">fin</span></div></div></div></div>
+				<div class="col-12" th:if="${stage.tuteurNom != null and !#strings.isEmpty(stage.tuteurNom)}"><div class="meta"><i class="bi bi-person-badge"></i><div><div class="k">Tuteur en entreprise</div><div class="v"><span th:text="${stage.tuteurNom}">tuteur</span> <small class="text-muted fw-normal" th:text="${stage.tuteurEmail}"></small></div></div></div></div>
+			</div>
+			<div class="mt-4">
+				<div class="small fw-semibold text-muted mb-1">Avancement global</div>
+				<div th:replace="~{fragments/layout :: barre(${stage.avancementGlobal})}"></div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Étapes de progression -->
+	<div class="card mb-4">
+		<div class="card-header"><i class="bi bi-list-check"></i>Étapes de progression</div>
+		<div class="table-responsive">
+			<table class="table align-middle mb-0">
+				<thead><tr><th>Étape</th><th>Échéance</th><th>Statut</th><th style="min-width:140px">Avancement</th><th>Commentaires</th><th style="min-width:280px">Actions</th></tr></thead>
+				<tbody>
+					<tr th:each="e : ${etapes}">
+						<td><div class="etape-title" th:text="${e.titre}">Titre</div><small class="text-muted" th:text="${e.description}">description</small></td>
+						<td class="text-nowrap" th:text="${e.dateEcheance != null} ? ${#temporals.format(e.dateEcheance, 'dd/MM/yyyy')} : '—'">échéance</td>
+						<td><span th:replace="~{fragments/layout :: statut(${e.statut})}"></span></td>
+						<td><div th:replace="~{fragments/layout :: barre(${e.avancement})}"></div></td>
+						<td>
+							<small th:text="${e.commentaireEtudiant}">commentaire étudiant</small>
+							<small class="d-block text-primary fst-italic" th:if="${e.commentaireEnseignant != null}" th:text="'Encadrant : ' + ${e.commentaireEnseignant}">commentaire</small>
+						</td>
+						<td>
+							<!-- Etudiant : déclarer l'avancement -->
+							<form th:if="${etu and stageActif and e.statut.name() != 'VALIDEE' and e.statut.name() != 'SOUMISE'}"
+								th:action="@{/etudiant/etapes/{id}/avancement(id=${e.id})}" method="post" class="row g-1 align-items-center">
+								<div class="col-auto"><input class="form-control form-control-sm" style="width:74px" type="number" min="0" max="100" name="avancement" th:value="${e.avancement}" title="Avancement (%)"/></div>
+								<div class="col-12 order-last"><input class="form-control form-control-sm" name="commentaire" placeholder="Commentaire" th:value="${e.commentaireEtudiant}"/></div>
+								<div class="col-auto form-check mb-0"><input class="form-check-input" type="checkbox" name="soumettre" th:id="'sm' + ${e.id}"/><label class="form-check-label small" th:for="'sm' + ${e.id}">Soumettre</label></div>
+								<div class="col-auto ms-auto"><button class="btn btn-sm btn-primary" type="submit">Déclarer</button></div>
+							</form>
+							<small class="text-muted" th:if="${etu and e.statut.name() == 'SOUMISE'}"><i class="bi bi-hourglass-split me-1"></i>En attente de validation par votre encadrant</small>
+							<small class="text-success" th:if="${etu and e.statut.name() == 'VALIDEE'}"><i class="bi bi-patch-check me-1"></i>Étape validée</small>
+							<!-- Enseignant : valider / refuser une étape soumise -->
+							<form th:if="${ens and e.statut.name() == 'SOUMISE'}" th:action="@{/enseignant/etapes/{id}/validation(id=${e.id})}" method="post" class="d-flex gap-1 mb-1">
+								<input class="form-control form-control-sm" name="commentaire" placeholder="Commentaire"/>
+								<button class="btn btn-sm btn-success" type="submit" name="accepte" value="true"><i class="bi bi-check-lg"></i> Valider</button>
+								<button class="btn btn-sm btn-outline-danger" type="submit" name="accepte" value="false">Refuser</button>
+							</form>
+							<form th:if="${ens}" th:action="@{/enseignant/etapes/{id}/supprimer(id=${e.id})}" method="post" class="d-inline"
+								onsubmit="return confirm('Supprimer cette étape ?');">
+								<button class="btn btn-sm btn-link text-danger p-0" type="submit"><i class="bi bi-trash me-1"></i>Supprimer</button>
+							</form>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<th:block th:if="${#lists.isEmpty(etapes)}"><div th:replace="~{fragments/layout :: vide('list-check', 'Aucune étape définie pour ce stage')}"></div></th:block>
+		<!-- Enseignant : définir une étape -->
+		<form th:if="${ens}" th:action="@{/enseignant/stages/{id}/etapes(id=${stage.id})}" th:object="${etapeForm}" method="post" class="row g-2 p-3 border-top bg-light bg-opacity-50">
+			<div class="col-md-4"><input class="form-control form-control-sm" th:field="*{titre}" placeholder="Titre de l'étape *" required="required"/></div>
+			<div class="col-md-4"><input class="form-control form-control-sm" th:field="*{description}" placeholder="Description"/></div>
+			<div class="col-md-2"><input class="form-control form-control-sm" type="date" th:field="*{dateEcheance}"/></div>
+			<div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit"><i class="bi bi-plus-lg"></i> Ajouter</button></div>
+		</form>
+	</div>
+
+	<div class="row g-4">
+		<!-- Livrables -->
+		<div class="col-lg-6">
+			<div class="card h-100">
+				<div class="card-header"><i class="bi bi-folder2-open"></i>Livrables</div>
+				<ul class="list-group list-group-flush">
+					<li class="list-group-item d-flex justify-content-between gap-2" th:each="l : ${livrables}">
+						<div>
+							<strong th:text="${l.titre}">Titre</strong>
+							<span class="badge tone-indigo ms-1" th:if="${l.etape != null}" th:text="${l.etape.titre}">étape</span><br/>
+							<small th:text="${l.description}">description</small>
+							<span th:if="${l.lien != null and !#strings.isEmpty(l.lien)}"><br/><a class="small" th:href="${l.lien}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right me-1"></i><span th:text="${l.lien}">lien</span></a></span><br/>
+							<small class="text-muted">Déposé le <span th:text="${#temporals.format(l.dateDepot, 'dd/MM/yyyy HH:mm')}">date</span></small>
+						</div>
+						<form th:if="${etu}" th:action="@{/etudiant/livrables/{id}/supprimer(id=${l.id})}" method="post" onsubmit="return confirm('Supprimer ce livrable ?');">
+							<button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
+						</form>
+					</li>
+				</ul>
+				<th:block th:if="${#lists.isEmpty(livrables)}"><div th:replace="~{fragments/layout :: vide('folder2', 'Aucun livrable déposé')}"></div></th:block>
+				<form th:if="${etu and stageActif}" th:action="@{/etudiant/stages/{id}/livrables(id=${stage.id})}" th:object="${livrableForm}" method="post" class="p-3 border-top bg-light bg-opacity-50">
+					<div class="row g-2">
+						<div class="col-6"><input class="form-control form-control-sm" th:field="*{titre}" placeholder="Titre *" required="required"/></div>
+						<div class="col-6">
+							<select class="form-select form-select-sm" th:field="*{etapeId}">
+								<option value="">Étape concernée (facultatif)</option>
+								<option th:each="e : ${etapes}" th:value="${e.id}" th:text="${e.titre}">étape</option>
+							</select>
+						</div>
+						<div class="col-12"><input class="form-control form-control-sm" th:field="*{lien}" placeholder="Lien (dépôt Git, drive, rapport...)"/></div>
+						<div class="col-12"><input class="form-control form-control-sm" th:field="*{description}" placeholder="Description"/></div>
+						<div class="col-12"><button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-upload me-1"></i>Déposer le livrable</button></div>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<!-- Réunions de suivi -->
+		<div class="col-lg-6">
+			<div class="card h-100">
+				<div class="card-header"><i class="bi bi-calendar-event"></i>Réunions de suivi</div>
+				<ul class="list-group list-group-flush">
+					<li class="list-group-item d-flex justify-content-between gap-2" th:each="r : ${reunions}">
+						<div>
+							<span th:replace="~{fragments/layout :: statut(${r.statut})}"></span>
+							<strong class="ms-1" th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')}">date</strong>
+							— <span th:text="${r.lieu}">lieu</span><br/>
+							<small th:text="${r.ordreDuJour}">ordre du jour</small>
+							<small class="d-block text-success" th:if="${r.compteRendu != null and !#strings.isEmpty(r.compteRendu)}" th:text="'Compte rendu : ' + ${r.compteRendu}">CR</small>
+						</div>
+						<div class="text-nowrap" th:if="${ens}">
+							<a class="btn btn-sm btn-outline-primary" th:href="@{/enseignant/reunions/{id}/modifier(id=${r.id})}" title="Modifier / compte rendu"><i class="bi bi-pencil"></i></a>
+							<form th:action="@{/enseignant/reunions/{id}/supprimer(id=${r.id})}" method="post" class="d-inline" onsubmit="return confirm('Supprimer cette réunion ?');">
+								<button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
+							</form>
+						</div>
+					</li>
+				</ul>
+				<th:block th:if="${#lists.isEmpty(reunions)}"><div th:replace="~{fragments/layout :: vide('calendar-x', 'Aucune réunion planifiée')}"></div></th:block>
+				<form th:if="${ens}" th:action="@{/enseignant/stages/{id}/reunions(id=${stage.id})}" th:object="${reunionForm}" method="post" class="p-3 border-top bg-light bg-opacity-50">
+					<div class="row g-2">
+						<div class="col-6"><input class="form-control form-control-sm" type="datetime-local" th:field="*{dateHeure}" required="required"/></div>
+						<div class="col-6"><input class="form-control form-control-sm" th:field="*{lieu}" placeholder="Lieu ou lien visio"/></div>
+						<div class="col-12"><input class="form-control form-control-sm" th:field="*{ordreDuJour}" placeholder="Ordre du jour"/></div>
+						<div class="col-12"><button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-calendar-plus me-1"></i>Planifier une réunion</button></div>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<!-- Observations et recommandations -->
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header"><i class="bi bi-chat-square-text"></i>Observations et recommandations de l'encadrant</div>
+				<ul class="list-group list-group-flush">
+					<li class="list-group-item d-flex justify-content-between gap-2" th:each="o : ${observations}">
+						<div>
+							<span class="badge" th:classappend="'type-' + ${o.type.name()}" th:text="${o.type.libelle}">type</span>
+							<span class="ms-1" th:text="${o.contenu}">contenu</span><br/>
+							<small class="text-muted"><span th:text="${o.auteur.nomComplet}">auteur</span> — <span th:text="${#temporals.format(o.dateCreation, 'dd/MM/yyyy HH:mm')}">date</span></small>
+						</div>
+						<form th:if="${ens and o.auteur.email == utilisateur.email}" th:action="@{/enseignant/observations/{id}/supprimer(id=${o.id})}" method="post" onsubmit="return confirm('Supprimer cette observation ?');">
+							<input type="hidden" name="stageId" th:value="${stage.id}"/>
+							<button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
+						</form>
+					</li>
+				</ul>
+				<th:block th:if="${#lists.isEmpty(observations)}"><div th:replace="~{fragments/layout :: vide('chat-square', 'Aucune observation pour le moment')}"></div></th:block>
+				<form th:if="${ens}" th:action="@{/enseignant/stages/{id}/observations(id=${stage.id})}" th:object="${observationForm}" method="post" class="p-3 border-top bg-light bg-opacity-50">
+					<div class="row g-2">
+						<div class="col-md-3">
+							<select class="form-select form-select-sm" th:field="*{type}">
+								<option value="OBSERVATION">Observation</option>
+								<option value="RECOMMANDATION">Recommandation</option>
+							</select>
+						</div>
+						<div class="col-md-7"><input class="form-control form-control-sm" th:field="*{contenu}" placeholder="Contenu *" required="required"/></div>
+						<div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit"><i class="bi bi-send me-1"></i>Ajouter</button></div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</main>
+</body>
+</html>
