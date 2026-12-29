@@ -1,4 +1,7 @@
-# Deploiement : application Spring Boot + base MySQL
+# Deploiement en 3 conteneurs
+#   back  (Spring Boot) : SSR + API   http://localhost:8080
+#   front (Tomcat)      : CSR         http://localhost:3000
+#   db    (MySQL)       : non publiee
 #   docker compose up --build        (premier lancement)
 #   docker compose down [-v]         (arret ; -v supprime aussi les donnees)
 services:
@@ -13,6 +16,8 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pwd}
     volumes:
       - mysql_data:/var/lib/mysql
+    networks:
+      - donnees
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
@@ -20,9 +25,10 @@ services:
       retries: 10
       start_period: 20s
 
-  app:
-    build: .
-    container_name: stages-app
+  # Pages SSR (Thymeleaf) + API REST ; ne depend pas du front
+  back:
+    build: ./backend
+    container_name: stages-back
     restart: unless-stopped
     depends_on:
       db:
@@ -33,8 +39,26 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-stages_pwd}
       JWT_SECRET: ${JWT_SECRET:-ChangeMe-gestion-stages-secret-key-2026-IIT!}
       APP_SEED_ENABLED: ${APP_SEED_ENABLED:-true}
+      CORS_ORIGINS: http://localhost:${FRONT_PORT:-3000},http://127.0.0.1:${FRONT_PORT:-3000}
     ports:
-      - "${APP_PORT:-8080}:8080"
+      - "${BACK_PORT:-8080}:8080"
+    networks:
+      - web
+      - donnees
+
+  # Interface CSR (Tomcat) ; le navigateur appelle ensuite l'API du back (CORS)
+  front:
+    build: ./frontend
+    container_name: stages-front
+    restart: unless-stopped
+    ports:
+      - "${FRONT_PORT:-3000}:8080"
+    networks:
+      - web
+
+networks:
+  web:
+  donnees:
 
 volumes:
   mysql_data:
