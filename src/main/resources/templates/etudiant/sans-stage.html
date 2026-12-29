@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon stage')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div class="page-header"><div><h1>Mon stage</h1></div></div>
+	<div class="card"><div class="card-body">
+		<div th:replace="~{fragments/layout :: vide('briefcase', 'Aucun stage n’est encore associé à votre compte. Contactez l’administration pédagogique pour qu’elle l’enregistre.')}"></div>
+	</div></div>
+</main>
+</body>
+</html>

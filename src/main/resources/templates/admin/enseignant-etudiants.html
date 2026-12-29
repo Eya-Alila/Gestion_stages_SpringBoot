@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Étudiants encadrés')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div class="page-header">
+		<div>
+			<a th:replace="~{fragments/layout :: retour('/admin/enseignants', 'Retour aux enseignants')}"></a>
+			<h1>Étudiants de <span th:text="${enseignant.nomComplet}">Enseignant</span></h1>
+			<p class="subtitle">Étudiants affectés à cet enseignant encadrant.</p>
+		</div>
+		<a class="btn btn-light-soft" th:href="@{/admin/etudiants}"><i class="bi bi-person-plus me-1"></i>Affecter des étudiants</a>
+	</div>
+	<div class="card">
+		<table class="table table-hover mb-0">
+			<thead><tr><th>Nom</th><th>Email</th><th>N° étudiant</th><th>Filière</th></tr></thead>
+			<tbody>
+				<tr th:each="e : ${etudiants}">
+					<td class="fw-semibold" th:text="${e.nomComplet}">Nom</td><td th:text="${e.email}">email</td>
+					<td th:text="${e.numeroEtudiant}">N°</td><td th:text="${e.filiere}">filière</td>
+				</tr>
+			</tbody>
+		</table>
+		<th:block th:if="${#lists.isEmpty(etudiants)}"><div th:replace="~{fragments/layout :: vide('people', 'Aucun étudiant affecté à cet enseignant')}"></div></th:block>
+	</div>
+</main>
+</body>
+</html>

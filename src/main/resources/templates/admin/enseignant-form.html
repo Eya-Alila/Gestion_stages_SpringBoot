@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Enseignant')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div class="page-header">
+		<div>
+			<a th:replace="~{fragments/layout :: retour('/admin/enseignants', 'Retour aux enseignants')}"></a>
+			<h1 th:text="${form.id == null} ? 'Nouvel enseignant' : 'Modifier l’enseignant'">Enseignant</h1>
+			<p class="subtitle">Les champs marqués d'une étoile sont obligatoires.</p>
+		</div>
+	</div>
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<div class="card form-card"><div class="card-body p-4">
+		<form th:action="@{/admin/enseignants}" th:object="${form}" method="post">
+			<input type="hidden" th:field="*{id}"/>
+			<div class="row">
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Nom *', 'nom', 'text')}"></div>
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Prénom *', 'prenom', 'text')}"></div>
+			</div>
+			<div th:replace="~{fragments/layout :: champ('Email *', 'email', 'text')}"></div>
+			<div th:replace="~{fragments/layout :: champ(${form.id == null} ? 'Mot de passe *' : 'Nouveau mot de passe (laisser vide pour ne pas changer)', 'motDePasse', 'password')}"></div>
+			<div class="row">
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Département', 'departement', 'text')}"></div>
+				<div class="col-md-6" th:insert="~{fragments/layout :: champ('Spécialité', 'specialite', 'text')}"></div>
+			</div>
+			<div class="form-actions">
+				<button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+				<a class="btn btn-outline-secondary" th:href="@{/admin/enseignants}">Annuler</a>
+			</div>
+		</form>
+	</div></div>
+</main>
+</body>
+</html>

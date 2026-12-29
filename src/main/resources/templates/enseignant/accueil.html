@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Espace enseignant')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="content">
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<div class="page-header">
+		<div><h1>Bonjour <span th:text="${utilisateur.prenom}">Prénom</span> 👋</h1><p class="subtitle">Voici l'essentiel de votre encadrement.</p></div>
+	</div>
+	<div class="row g-3 mb-4">
+		<a class="col-6 col-lg-3 text-decoration-none" th:href="@{/enseignant/etudiants}" th:insert="~{fragments/layout :: stat('people', 'indigo', ${nbEtudiants}, 'Étudiants encadrés')}"></a>
+		<a class="col-6 col-lg-3 text-decoration-none" th:href="@{/enseignant/stages}" th:insert="~{fragments/layout :: stat('briefcase', 'green', ${nbStages}, 'Stages')}"></a>
+		<div class="col-6 col-lg-3" th:insert="~{fragments/layout :: stat('hourglass-split', 'amber', ${#lists.size(etapesAValider)}, 'Étapes à valider')}"></div>
+		<div class="col-6 col-lg-3" th:insert="~{fragments/layout :: stat('calendar-event', 'teal', ${#lists.size(reunions)}, 'Réunions à venir')}"></div>
+	</div>
+	<div class="row g-4">
+		<div class="col-lg-6">
+			<div class="card h-100">
+				<div class="card-header"><i class="bi bi-hourglass-split"></i>Étapes en attente de validation</div>
+				<table class="table mb-0">
+					<tbody>
+						<tr th:each="e : ${etapesAValider}">
+							<td><strong th:text="${e.titre}">Etape</strong><br/><small class="text-muted" th:text="${e.stage.etudiant.nomComplet}">Etudiant</small></td>
+							<td><small th:text="${e.commentaireEtudiant}">commentaire</small></td>
+							<td class="text-end"><a class="btn btn-sm btn-primary" th:href="@{/enseignant/stages/{id}(id=${e.stage.id})}">Examiner</a></td>
+						</tr>
+					</tbody>
+				</table>
+				<th:block th:if="${#lists.isEmpty(etapesAValider)}"><div th:replace="~{fragments/layout :: vide('check2-circle', 'Rien à valider pour le moment')}"></div></th:block>
+			</div>
+		</div>
+		<div class="col-lg-6">
+			<div class="card h-100">
+				<div class="card-header"><i class="bi bi-calendar-event"></i>Prochaines réunions de suivi</div>
+				<table class="table mb-0">
+					<tbody>
+						<tr th:each="r : ${reunions}">
+							<td><strong th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')}">date</strong><br/><small class="text-muted" th:text="${r.stage.etudiant.nomComplet}">Etudiant</small></td>
+							<td><span th:text="${r.lieu}">lieu</span><br/><small th:text="${r.ordreDuJour}">ordre du jour</small></td>
+							<td class="text-end"><a class="btn btn-sm btn-light-soft" th:href="@{/enseignant/stages/{id}(id=${r.stage.id})}">Stage</a></td>
+						</tr>
+					</tbody>
+				</table>
+				<th:block th:if="${#lists.isEmpty(reunions)}"><div th:replace="~{fragments/layout :: vide('calendar-x', 'Aucune réunion planifiée')}"></div></th:block>
+			</div>
+		</div>
+	</div>
+</main>
+</body>
+</html>
