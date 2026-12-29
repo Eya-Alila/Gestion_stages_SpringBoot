@@ -70,4 +70,18 @@ mvnw test
 
 ## Organisation de l'équipe
 
-Voir [docs/TRAVAIL_EQUIPE.md](docs/TRAVAIL_EQUIPE.md) (répartition, branches, Pull Requests).
+| Partie | Branche | Contenu |
+|--------|---------|---------|
+| SSR | `feature/ssr` | Pages Thymeleaf, contrôleurs MVC, formulaires, sécurité par session |
+| API REST et CSR | `feature/api-rest-csr` | Contrôleurs REST, DTO, JWT, interface CSR, tests de l'API |
+| Métier et persistance | `feature/metier-persistance` | Entités JPA, repositories, services, tests de persistance |
+
+Chaque partie arrive dans `main` par une Pull Request.
+
+## Comptes de démonstration
+
+| Rôle | Email | Mot de passe |
+|------|-------|--------------|
+| Administrateur | `admin@iit.tn` | `admin123` |
+| Enseignant | `sami.bensalah@iit.tn` | `ens123` |
+| Étudiant | `yassine.gharbi@iit.tn` | `etu123` |

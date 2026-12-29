@@ -18,4 +18,6 @@ target/
 
 # Enonce du projet (non versionne)
 /Mini-projet-Spring-Boot*.pdf
-"docs/" 
+
+# Documentation (non versionnee)
+docs/
