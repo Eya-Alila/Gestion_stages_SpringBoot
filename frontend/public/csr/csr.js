@@ -7,7 +7,8 @@
 (() => {
 	'use strict';
 
-	const API = '/api';
+	// API REST du back (Spring Boot, port 8080) : autre origine que cette page (port 3000), autorisée par CORS
+	const API = location.protocol + '//' + location.hostname + ':8080/api';
 	const NOMBRES = ['etudiantId', 'entrepriseId', 'etapeId', 'enseignantId', 'avancement'];
 
 	// ------------------------------------------------------------------ utilitaires
@@ -38,7 +39,12 @@
 		const headers = { Accept: 'application/json' };
 		if (corps !== undefined) headers['Content-Type'] = 'application/json';
 		if (session.token) headers.Authorization = 'Bearer ' + session.token;
-		const res = await fetch(API + chemin, { method: methode, headers, body: corps === undefined ? undefined : JSON.stringify(corps) });
+		let res;
+		try {
+			res = await fetch(API + chemin, { method: methode, headers, body: corps === undefined ? undefined : JSON.stringify(corps) });
+		} catch (e) {
+			throw new ApiError(0, { detail: 'Le serveur (API REST) est injoignable.' });
+		}
 		if (res.status === 401 && chemin !== '/auth/login') {
 			deconnecter();
 			throw new ApiError(401, { detail: 'Session expirée : veuillez vous reconnecter.' });
