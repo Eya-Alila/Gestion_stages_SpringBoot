@@ -4,11 +4,12 @@ Projet : **Gestion des stages et du suivi des étudiants** — IIT, Framework Sp
 
 ## 1. Architecture et propriété du code
 
-Application monolithique modulaire, organisée **en couches** (un paquetage par responsabilité).
+Application en **3 conteneurs** : `front` (Tomcat + interface CSR), `back` (Spring Boot) et `db` (MySQL).
+Le back est un monolithe modulaire organisé **en couches** (un paquetage par responsabilité).
 Chaque étudiant est propriétaire de paquetages distincts : cela limite les conflits Git au minimum.
 
 ```
-spring.stages
+backend/src/main/ — spring.stages
 ├── model/                 ──► Étudiant 3   entités JPA + énumérations
 ├── repository/            ──► Étudiant 3   Spring Data JPA
 ├── service/               ──► Étudiant 3   logique métier, règles d'accès, statistiques
@@ -24,8 +25,11 @@ spring.stages
 ├── dto/                   ──► Étudiant 2   DTO (records) + validation + mappers
 ├── controller/rest/       ──► Étudiant 2   contrôleurs REST + gestion des erreurs
 ├── security/              ──► Étudiant 2   JWT
-├── config/ApiSecurityConfig ► Étudiant 2   (API stateless)
-└── resources/static/csr/  ──► Étudiant 2   interface CSR (HTML + JavaScript, fetch)
+└── config/ApiSecurityConfig ► Étudiant 2   (API stateless)
+
+frontend/
+├── public/csr/            ──► Étudiant 2   interface CSR (HTML + JavaScript, fetch)
+└── Dockerfile, web.xml, ROOT/ ──► front : Tomcat qui sert l'interface CSR
 ```
 
 | Étudiant | Rôle | Branche | Contenu |
